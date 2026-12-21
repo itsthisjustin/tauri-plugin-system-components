@@ -411,7 +411,7 @@ class SystemComponentsPlugin: Plugin {
     private func setHidden(_ hidden: Bool, _ invoke: Invoke) {
         DispatchQueue.main.async { [weak self] in
             if let adaptive = self?.adaptive {
-                adaptive.view.isHidden = hidden
+                adaptive.tabsHidden = hidden
                 invoke.resolve()
                 return
             }

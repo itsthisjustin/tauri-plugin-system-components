@@ -39,6 +39,15 @@ final class AdaptiveTabBarController: UIViewController, UITabBarControllerDelega
     /// A navigation button's menu item was chosen: (button id, item id).
     var onMenuSelect: ((String, String) -> Void)?
     var onLayout: (([String: Double]) -> Void)?
+    /// Hides only the tabs (bar or rail); navigation buttons stay, for screens shown over the page.
+    /// The page keeps its last insets so nothing behind such a screen moves.
+    var tabsHidden = false {
+        didSet {
+            guard tabsHidden != oldValue else { return }
+            if #available(iOS 18.0, *) { tabs.setTabBarHidden(tabsHidden, animated: false) }
+            else { tabs.tabBar.isHidden = tabsHidden }
+        }
+    }
 
     override func loadView() {
         view = NavigationPassthroughView()
@@ -195,7 +204,7 @@ final class AdaptiveTabBarController: UIViewController, UITabBarControllerDelega
     }
 
     private func publishInsets() {
-        guard !view.isHidden,
+        guard !view.isHidden, !tabsHidden,
               let nav = tabs.selectedViewController as? UINavigationController,
               nav.isViewLoaded else { return }
         // The navigation controller's own safe area: it counts the tab bar or rail, but
@@ -211,7 +220,7 @@ final class AdaptiveTabBarController: UIViewController, UITabBarControllerDelega
         onLayout?(insets)
     }
 
-    var bottomInset: CGFloat { view.isHidden ? 0 : CGFloat(lastInsets["bottom"] ?? 0) }
+    var bottomInset: CGFloat { view.isHidden || tabsHidden ? 0 : CGFloat(lastInsets["bottom"] ?? 0) }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
         refreshButtons()

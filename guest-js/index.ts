@@ -267,7 +267,7 @@ export async function showTabBar(): Promise<void> {
   await invoke('plugin:system-components|show_tab_bar');
 }
 
-/** Hides the tab bar without unmounting it. iOS/macOS. */
+/** Hides the tab bar without unmounting it; in adaptive layout, navigation-bar buttons stay. iOS/macOS. */
 export async function hideTabBar(): Promise<void> {
   await invoke('plugin:system-components|hide_tab_bar');
 }
