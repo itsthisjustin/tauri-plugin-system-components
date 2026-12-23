@@ -99,7 +99,8 @@ final class AdaptiveTabBarController: UIViewController, UITabBarControllerDelega
             }
             let nav = UINavigationController(rootViewController: content)
             nav.view.backgroundColor = .clear
-            var image = item.sfSymbol.flatMap(UIImage.init(systemName:))
+            // A symbol the system does not have can be an image in the app's asset catalog.
+            var image = item.sfSymbol.flatMap { UIImage(systemName: $0) ?? UIImage(named: $0) }
             if let decoded = item.image.flatMap(ImageUtil.decode) {
                 image = ImageUtil.icon(decoded, side: 26, circular: item.circular ?? false)
             }
